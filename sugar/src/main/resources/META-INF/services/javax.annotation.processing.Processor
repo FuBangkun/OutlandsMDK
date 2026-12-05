@@ -1,0 +1,3 @@
+com.fubangkun.outlandssugar.processor.AutoPacketProcessor
+com.fubangkun.outlandssugar.processor.AutoRegisterProcessor
+com.fubangkun.outlandssugar.processor.NbtSerializableProcessor
