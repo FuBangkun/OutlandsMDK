@@ -33,6 +33,11 @@ tasks.jar {
     }
 }
 
+println(
+    "DIAG sugar publish repo = " + rootProject.layout.buildDirectory.dir("mdk/gradle/repo").get().asFile
+        + " rootDir=" + rootProject.projectDir
+)
+
 publishing {
     publications {
         create<MavenPublication>("mavenJava") {

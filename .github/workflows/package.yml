@@ -21,7 +21,7 @@ jobs:
     - name: Add permission
       run: chmod +x ./gradlew
     - name: Package MDK
-      run: ./gradlew packageMdk
+      run: ./gradlew packageMdk --info
     - name: Debug embedded repository
       if: always()
       run: |

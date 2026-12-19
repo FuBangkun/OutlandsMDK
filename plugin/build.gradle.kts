@@ -75,6 +75,11 @@ gradlePlugin {
     }
 }
 
+println(
+    "DIAG plugin publish repo = " + rootProject.layout.buildDirectory.dir("mdk/gradle/repo").get().asFile
+        + " rootDir=" + rootProject.projectDir
+)
+
 publishing {
     repositories {
         maven {
