@@ -20,22 +20,8 @@ jobs:
       name: Set up Gradle
     - name: Add permission
       run: chmod +x ./gradlew
-    - name: Package MDK
-      run: ./gradlew packageMdk --info
-    - name: Debug embedded repository
-      if: always()
-      run: |
-        echo "=== build/mdk/gradle/repo ==="
-        find build/mdk/gradle/repo -type f 2>/dev/null | head -40
-        echo "=== build/mdk top level ==="
-        ls -la build/mdk 2>/dev/null
-        echo "=== marker POM anywhere in workspace or gradle home ==="
-        find . "$HOME/.gradle" -name "com.fubangkun.outlandsgradle.gradle.plugin-0.1.0.pom" 2>/dev/null | head -10
-        echo "=== sugar POM anywhere ==="
-        find . "$HOME/.gradle" -name "outlands-sugar-0.1.0.pom" 2>/dev/null | head -10
-    - name: Verify MDK
-      if: always()
-      run: ./gradlew verifyMdk --refresh-dependencies --info
+    - name: Package and verify MDK
+      run: ./gradlew packageMdk verifyMdk
     - name: Upload MDK zip
       uses: actions/upload-artifact@v7
       with:

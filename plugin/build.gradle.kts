@@ -75,16 +75,13 @@ gradlePlugin {
     }
 }
 
-println(
-    "DIAG plugin publish repo = " + rootProject.layout.buildDirectory.dir("mdk/gradle/repo").get().asFile
-        + " rootDir=" + rootProject.projectDir
-)
-
 publishing {
     repositories {
         maven {
             name = "OutlandsMdk"
-            url = rootProject.layout.buildDirectory.dir("mdk/gradle/repo").get().asFile.toURI()
+            // Publish outside build/mdk: Gradle deletes "stale output files" from prepareMdk's
+            // target directory before running it, which would wipe artifacts published there.
+            url = rootProject.layout.buildDirectory.dir("repo").get().asFile.toURI()
         }
     }
 }

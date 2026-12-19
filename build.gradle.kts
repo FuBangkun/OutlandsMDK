@@ -42,11 +42,14 @@ allprojects {
 }
 
 val mdkDir = layout.buildDirectory.dir("mdk")
+// Publishing must not write into mdkDir: Gradle deletes untracked files from a Copy task's
+// destination before running it, which would wipe the freshly published artifacts on CI.
+val repoDir = layout.buildDirectory.dir("repo")
 
 tasks.register<Delete>("cleanMdk") {
     group = "outlands"
-    description = "Removes the previous packaging directory."
-    delete(mdkDir)
+    description = "Removes the previous packaging and publishing directories."
+    delete(mdkDir, repoDir)
 }
 
 tasks.register("publishMdkPlugins") {
@@ -68,6 +71,10 @@ tasks.register<Copy>("prepareMdk") {
     from("gradlew", "gradlew.bat")
     from("gradle/wrapper") {
         into("gradle/wrapper")
+    }
+    // Copy the locally published plugin/marker/sugar into the template's embedded repository.
+    from(repoDir) {
+        into("gradle/repo")
     }
     into(mdkDir)
 }

@@ -33,11 +33,6 @@ tasks.jar {
     }
 }
 
-println(
-    "DIAG sugar publish repo = " + rootProject.layout.buildDirectory.dir("mdk/gradle/repo").get().asFile
-        + " rootDir=" + rootProject.projectDir
-)
-
 publishing {
     publications {
         create<MavenPublication>("mavenJava") {
@@ -48,7 +43,8 @@ publishing {
     repositories {
         maven {
             name = "OutlandsMdk"
-            url = rootProject.layout.buildDirectory.dir("mdk/gradle/repo").get().asFile.toURI()
+            // Publish outside build/mdk: see the same note in plugin/build.gradle.kts.
+            url = rootProject.layout.buildDirectory.dir("repo").get().asFile.toURI()
         }
     }
 }
