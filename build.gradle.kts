@@ -113,6 +113,18 @@ tasks.register("patchMdk") {
         if ("outlands_version = $outlandsVersion" !in propertiesText) {
             throw GradleException("patchMdk: outlands_version $outlandsVersion was not written into gradle.properties")
         }
+
+        // The published artifacts must sit inside the embedded repository; a missing one would
+        // otherwise only surface later as a cryptic plugin-resolution failure in verifyMdk.
+        val repo = mdkDir.get().dir("gradle/repo").asFile
+        val markerDir = repo.resolve("com/fubangkun/outlandsgradle/com.fubangkun.outlandsgradle.gradle.plugin/$pluginVersion")
+        val sugarDir = repo.resolve("com/fubangkun/outlands-sugar/$pluginVersion")
+        for (dir in listOf(markerDir, sugarDir)) {
+            val hasPom = dir.isDirectory && dir.listFiles { f -> f.name.endsWith(".pom") }?.isNotEmpty() == true
+            if (!hasPom) {
+                throw GradleException("patchMdk: no published POM for version $pluginVersion in ${dir.path}")
+            }
+        }
     }
 }
 

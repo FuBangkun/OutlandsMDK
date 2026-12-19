@@ -20,8 +20,12 @@ jobs:
       name: Set up Gradle
     - name: Add permission
       run: chmod +x ./gradlew
-    - name: Package and verify MDK
-      run: ./gradlew packageMdk verifyMdk
+    - name: Package MDK
+      run: ./gradlew packageMdk
+    - name: Debug embedded repository
+      run: find build/mdk/gradle/repo -type f | sort | head -60
+    - name: Verify MDK
+      run: ./gradlew verifyMdk --refresh-dependencies --info
     - name: Upload MDK zip
       uses: actions/upload-artifact@v7
       with:
