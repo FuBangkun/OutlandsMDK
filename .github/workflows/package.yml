@@ -23,8 +23,18 @@ jobs:
     - name: Package MDK
       run: ./gradlew packageMdk
     - name: Debug embedded repository
-      run: find build/mdk/gradle/repo -type f | sort | head -60
+      if: always()
+      run: |
+        echo "=== build/mdk/gradle/repo ==="
+        find build/mdk/gradle/repo -type f 2>/dev/null | head -40
+        echo "=== build/mdk top level ==="
+        ls -la build/mdk 2>/dev/null
+        echo "=== marker POM anywhere in workspace or gradle home ==="
+        find . "$HOME/.gradle" -name "com.fubangkun.outlandsgradle.gradle.plugin-0.1.0.pom" 2>/dev/null | head -10
+        echo "=== sugar POM anywhere ==="
+        find . "$HOME/.gradle" -name "outlands-sugar-0.1.0.pom" 2>/dev/null | head -10
     - name: Verify MDK
+      if: always()
       run: ./gradlew verifyMdk --refresh-dependencies --info
     - name: Upload MDK zip
       uses: actions/upload-artifact@v7
