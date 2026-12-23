@@ -338,7 +338,7 @@ public abstract class GenerateAssetConstantsTask extends DefaultTask {
             for (Path file : files) {
                 Path relative = textures.relativize(file);
                 String group = relative.getName(0).toString();
-                String location = modId + ":" + relative.toString().replace('\\', '/');
+                String location = modId + ":textures/" + relative.toString().replace('\\', '/');
                 // Keep the raw relative path as the map key. Folding it into a Java identifier here
                 // would silently overwrite a/b.png with a_b.png before NameRegistry can warn.
                 String key =
