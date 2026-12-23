@@ -95,30 +95,27 @@ tasks.register("patchMdk") {
     dependsOn("prepareMdk")
     notCompatibleWithConfigurationCache("Reads and rewrites the packaged template files.")
     val pluginVersion = providers.gradleProperty("outlands_mdk_version").getOrElse("0.1.0")
-    val outlandsVersion = providers.gradleProperty("outlands_version").getOrElse("0.13.2")
+    val outlandsVersion = providers.gradleProperty("outlands_version").getOrElse("0.14.1")
     doLast {
-        // Regex, not literal matching: the template's placeholder values may drift, but the pins
-        // must always land in the zip regardless of what template/ currently says.
+        // The template carries {{ ... }} placeholders, same as java-templates. Replace them
+        // literally and verify they are gone — checking that the target value merely appears
+        // would pass even when the replacement never ran (the template's old value looked real).
         val buildFile = mdkDir.get().file("build.gradle.kts").asFile
-        val buildText = buildFile.readText().replace(
-            Regex("""id\("com\.fubangkun\.outlandsgradle"\) version "[^"]*""""),
-            "id(\"com.fubangkun.outlandsgradle\") version \"$pluginVersion\"",
-        )
+        val buildText = buildFile.readText().replace("{{ plugin_version }}", pluginVersion)
         buildFile.writeText(buildText)
 
         val propertiesFile = mdkDir.get().file("gradle.properties").asFile
-        val propertiesText = propertiesFile.readText().replace(
-            Regex("""(?m)^outlands_version\s*=.*$"""),
-            "outlands_version = $outlandsVersion",
-        )
+        val propertiesText = propertiesFile.readText().replace("{{ outlands_version }}", outlandsVersion)
         propertiesFile.writeText(propertiesText)
 
-        // Fail loudly if a pin did not land instead of shipping a zip with stale versions.
-        if ("\"$pluginVersion\"" !in buildText) {
-            throw GradleException("patchMdk: plugin version $pluginVersion was not written into build.gradle.kts")
+        // Fail loudly if ANY {{ ... }} survived — a typo in the placeholder name would otherwise
+        // leave an unresolved token in the zip and break the plugin version resolution.
+        val placeholder = Regex("""\{\{\s*[a-zA-Z0-9_]+\s*}}""")
+        if (placeholder.containsMatchIn(buildText)) {
+            throw GradleException("patchMdk: an unresolved {{ ... }} placeholder remains in build.gradle.kts")
         }
-        if ("outlands_version = $outlandsVersion" !in propertiesText) {
-            throw GradleException("patchMdk: outlands_version $outlandsVersion was not written into gradle.properties")
+        if (placeholder.containsMatchIn(propertiesText)) {
+            throw GradleException("patchMdk: an unresolved {{ ... }} placeholder remains in gradle.properties")
         }
 
         // The published artifacts must sit inside the embedded repository; a missing one would

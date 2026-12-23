@@ -10,7 +10,7 @@ import org.gradle.api.provider.Property;
 
 /** {@code outlands { ... }} configuration. */
 public abstract class OutlandsExtension {
-    public static final String DEFAULT_VERSION = "0.13.2";
+    public static final String DEFAULT_VERSION = "0.14.1";
     public static final String DEFAULT_MCP_MAPPINGS = "de.oceanlabs.mcp:mcp_stable:39-1.12@zip";
 
     private final NamedDomainObjectContainer<OutlandsRun> runs;
@@ -24,7 +24,7 @@ public abstract class OutlandsExtension {
         getAssetIndex().convention("1.12");
     }
 
-    /** Outlands loader version, for example {@code 0.13.2} or {@code 0.14.0-rc.1}. */
+    /** Outlands loader version, for example {@code 0.14.1} or {@code 0.14.0-rc.1}. */
     public abstract Property<String> getVersion();
 
     /** Mod id used to group the project's classes and resources for FML discovery. */

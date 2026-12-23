@@ -1,5 +1,5 @@
 plugins {
-    id("com.fubangkun.outlandsgradle") version "0.1.0"
+    id("com.fubangkun.outlandsgradle") version "{{ plugin_version }}"
 }
 
 repositories {
