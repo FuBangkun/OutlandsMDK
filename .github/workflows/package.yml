@@ -21,7 +21,7 @@ jobs:
     - name: Add permission
       run: chmod +x ./gradlew
     - name: Package and verify MDK
-      run: ./gradlew packageMdk verifyMdk
+      run: ./gradlew verifyMdk
     - name: Upload MDK zip
       uses: actions/upload-artifact@v7
       with:

@@ -89,23 +89,31 @@ tasks.register<Copy>("syncTemplateWrapper") {
     into("template")
 }
 
-tasks.register("patchMdk") {
-    group = "outlands"
-    description = "Pins the packaged template to this kit's plugin and loader versions."
-    dependsOn("prepareMdk")
-    notCompatibleWithConfigurationCache("Reads and rewrites the packaged template files.")
-    val pluginVersion = providers.gradleProperty("outlands_mdk_version").getOrElse("0.1.0")
-    val outlandsVersion = providers.gradleProperty("outlands_version").getOrElse("0.14.1")
-    doLast {
+abstract class PatchMdkTask : DefaultTask() {
+    @get:Internal
+    abstract val mdkDirectory: DirectoryProperty
+
+    @get:Input
+    abstract val pluginVersion: Property<String>
+
+    @get:Input
+    abstract val outlandsVersion: Property<String>
+
+    @TaskAction
+    fun patch() {
+        val root = mdkDirectory.get().asFile
+        val pluginVer = pluginVersion.get()
+        val outlandsVer = outlandsVersion.get()
+
         // The template carries {{ ... }} placeholders, same as java-templates. Replace them
         // literally and verify they are gone — checking that the target value merely appears
         // would pass even when the replacement never ran (the template's old value looked real).
-        val buildFile = mdkDir.get().file("build.gradle.kts").asFile
-        val buildText = buildFile.readText().replace("{{ plugin_version }}", pluginVersion)
+        val buildFile = root.resolve("build.gradle.kts")
+        val buildText = buildFile.readText().replace("{{ plugin_version }}", pluginVer)
         buildFile.writeText(buildText)
 
-        val propertiesFile = mdkDir.get().file("gradle.properties").asFile
-        val propertiesText = propertiesFile.readText().replace("{{ outlands_version }}", outlandsVersion)
+        val propertiesFile = root.resolve("gradle.properties")
+        val propertiesText = propertiesFile.readText().replace("{{ outlands_version }}", outlandsVer)
         propertiesFile.writeText(propertiesText)
 
         // Fail loudly if ANY {{ ... }} survived — a typo in the placeholder name would otherwise
@@ -120,16 +128,25 @@ tasks.register("patchMdk") {
 
         // The published artifacts must sit inside the embedded repository; a missing one would
         // otherwise only surface later as a cryptic plugin-resolution failure in verifyMdk.
-        val repo = mdkDir.get().dir("gradle/repo").asFile
-        val markerDir = repo.resolve("com/fubangkun/outlandsgradle/com.fubangkun.outlandsgradle.gradle.plugin/$pluginVersion")
-        val sugarDir = repo.resolve("com/fubangkun/outlands-sugar/$pluginVersion")
+        val repo = root.resolve("gradle/repo")
+        val markerDir = repo.resolve("com/fubangkun/outlandsgradle/com.fubangkun.outlandsgradle.gradle.plugin/$pluginVer")
+        val sugarDir = repo.resolve("com/fubangkun/outlands-sugar/$pluginVer")
         for (dir in listOf(markerDir, sugarDir)) {
             val hasPom = dir.isDirectory && dir.listFiles { f -> f.name.endsWith(".pom") }?.isNotEmpty() == true
             if (!hasPom) {
-                throw GradleException("patchMdk: no published POM for version $pluginVersion in ${dir.path}")
+                throw GradleException("patchMdk: no published POM for version $pluginVer in ${dir.path}")
             }
         }
     }
+}
+
+tasks.register<PatchMdkTask>("patchMdk") {
+    group = "outlands"
+    description = "Pins the packaged template to this kit's plugin and loader versions."
+    dependsOn("prepareMdk")
+    mdkDirectory.set(mdkDir)
+    pluginVersion.set(providers.gradleProperty("outlands_mdk_version").orElse("0.1.0"))
+    outlandsVersion.set(providers.gradleProperty("outlands_version").orElse("0.14.1"))
 }
 
 tasks.register<Zip>("packageMdk") {
@@ -137,7 +154,7 @@ tasks.register<Zip>("packageMdk") {
     description = "Builds the distributable Outlands MDK zip."
     dependsOn("patchMdk")
     archiveBaseName.set("OutlandsMDK")
-    archiveVersion.set(provider { project.version.toString() })
+    archiveVersion.set(providers.gradleProperty("outlands_mdk_version").orElse("0.1.0"))
     from(mdkDir)
     filesMatching("gradlew") {
         // The Zip task drops the executable bit; restore it so Linux/macOS users can run it.
