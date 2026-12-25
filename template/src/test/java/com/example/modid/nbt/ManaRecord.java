@@ -1,7 +1,7 @@
 package com.example.modid.nbt;
 
-import com.fubangkun.outlandssugar.nbt.NbtField;
-import com.fubangkun.outlandssugar.nbt.NbtSerializable;
+import io.github.fubangkun.outlandssugar.nbt.NbtField;
+import io.github.fubangkun.outlandssugar.nbt.NbtSerializable;
 import java.util.UUID;
 
 /** Record fixture with a custom key. */

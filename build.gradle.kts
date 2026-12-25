@@ -54,14 +54,18 @@ tasks.register<Delete>("cleanMdk") {
 
 tasks.register("publishMdkPlugins") {
     group = "outlands"
-    description = "Publishes the plugin, plugin marker and sugar jar into the template's local Maven repository."
-    dependsOn("cleanMdk", ":plugin:publish", ":sugar:publish")
+    description = "Publishes the plugin, plugin marker and sugar jar into build/repo for verifyMdk."
+    dependsOn(
+        "cleanMdk",
+        ":plugin:publishAllPublicationsToOutlandsMdkRepository",
+        ":sugar:publishAllPublicationsToOutlandsMdkRepository",
+    )
 }
 
 tasks.register<Copy>("prepareMdk") {
     group = "outlands"
     description = "Copies the template project into the packaging directory."
-    dependsOn("publishMdkPlugins")
+    dependsOn("cleanMdk")
     from("template") {
         // The wrapper comes from this repo instead, so there is only one version to maintain.
         exclude("gradlew", "gradlew.bat", "gradle/wrapper/**")
@@ -71,10 +75,6 @@ tasks.register<Copy>("prepareMdk") {
     from("gradlew", "gradlew.bat")
     from("gradle/wrapper") {
         into("gradle/wrapper")
-    }
-    // Copy the locally published plugin/marker/sugar into the template's embedded repository.
-    from(repoDir) {
-        into("gradle/repo")
     }
     into(mdkDir)
 }
@@ -125,18 +125,6 @@ abstract class PatchMdkTask : DefaultTask() {
         if (placeholder.containsMatchIn(propertiesText)) {
             throw GradleException("patchMdk: an unresolved {{ ... }} placeholder remains in gradle.properties")
         }
-
-        // The published artifacts must sit inside the embedded repository; a missing one would
-        // otherwise only surface later as a cryptic plugin-resolution failure in verifyMdk.
-        val repo = root.resolve("gradle/repo")
-        val markerDir = repo.resolve("com/fubangkun/outlandsgradle/com.fubangkun.outlandsgradle.gradle.plugin/$pluginVer")
-        val sugarDir = repo.resolve("com/fubangkun/outlands-sugar/$pluginVer")
-        for (dir in listOf(markerDir, sugarDir)) {
-            val hasPom = dir.isDirectory && dir.listFiles { f -> f.name.endsWith(".pom") }?.isNotEmpty() == true
-            if (!hasPom) {
-                throw GradleException("patchMdk: no published POM for version $pluginVer in ${dir.path}")
-            }
-        }
     }
 }
 
@@ -165,16 +153,70 @@ tasks.register<Zip>("packageMdk") {
 // Publishing tasks may run in parallel with cleanMdk; force the clean to happen first so the repo
 // never contains artifacts from a previous version.
 for (name in listOf("plugin", "sugar")) {
-    project(":$name").tasks.matching { it.name.startsWith("publish") }.configureEach {
+    project(":$name").tasks.matching {
+        it.name.endsWith("ToOutlandsMdkRepository")
+    }.configureEach {
         dependsOn(rootProject.tasks.named("cleanMdk"))
     }
 }
 
+val verifyInitScript = layout.buildDirectory.file("verify-mdk.init.gradle.kts")
+
+abstract class WriteVerifyInitScriptTask : DefaultTask() {
+    @get:Internal
+    abstract val repoDirectory: DirectoryProperty
+
+    @get:OutputFile
+    abstract val initScript: RegularFileProperty
+
+    @TaskAction
+    fun write() {
+        val repoUri = repoDirectory.get().asFile.toURI().toString()
+        val script = initScript.get().asFile
+        script.parentFile.mkdirs()
+        script.writeText(
+            """
+            beforeSettings {
+                pluginManagement {
+                    repositories {
+                        maven {
+                            name = "OutlandsMdkLocal"
+                            url = uri("$repoUri")
+                        }
+                    }
+                }
+            }
+            allprojects {
+                repositories {
+                    maven {
+                        name = "OutlandsMdkLocal"
+                        url = uri("$repoUri")
+                    }
+                }
+            }
+            """.trimIndent() + "\n"
+        )
+    }
+}
+
+val writeVerifyInitScript = tasks.register<WriteVerifyInitScriptTask>("writeVerifyInitScript") {
+    group = "outlands"
+    description = "Generates a temporary Gradle init script pointing verifyMdk at build/repo."
+    dependsOn("publishMdkPlugins")
+    repoDirectory.set(repoDir)
+    initScript.set(verifyInitScript)
+}
+
 tasks.register<Exec>("verifyMdk") {
     group = "outlands"
-    description = "Builds the packaged template to prove the zip is usable."
-    dependsOn("packageMdk")
+    description = "Builds the packaged template against build/repo to prove the zip is usable."
+    dependsOn("packageMdk", writeVerifyInitScript)
     workingDir(mdkDir)
     val isWindows = System.getProperty("os.name").lowercase().contains("windows")
-    commandLine(if (isWindows) "gradlew.bat" else "./gradlew", "build")
+    commandLine(
+        if (isWindows) "gradlew.bat" else "./gradlew",
+        "build",
+        "-I",
+        verifyInitScript.get().asFile.absolutePath,
+    )
 }

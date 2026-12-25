@@ -1,9 +1,5 @@
 pluginManagement {
     repositories {
-        maven {
-            name = "OutlandsMdk"
-            url = uri(rootDir.resolve("gradle/repo"))
-        }
         gradlePluginPortal()
         mavenCentral()
     }

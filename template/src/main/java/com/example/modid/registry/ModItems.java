@@ -1,6 +1,6 @@
 package com.example.modid.registry;
 
-import com.fubangkun.outlandssugar.registry.AutoRegister;
+import io.github.fubangkun.outlandssugar.registry.AutoRegister;
 import net.minecraft.item.Item;
 
 /** Example item registration with an explicit registry name that differs from the field name. */

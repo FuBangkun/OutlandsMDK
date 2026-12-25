@@ -2,9 +2,10 @@ plugins {
     `java-gradle-plugin`
     `maven-publish`
     alias(libs.plugins.spotless)
+    alias(libs.plugins.vanniktech.publish)
 }
 
-group = "com.fubangkun"
+group = "io.github.fubangkun"
 version = rootProject.version
 
 base {
@@ -73,8 +74,8 @@ tasks.test {
 gradlePlugin {
     plugins {
         create("outlands") {
-            id = "com.fubangkun.outlandsgradle"
-            implementationClass = "com.fubangkun.outlandsgradle.OutlandsGradlePlugin"
+            id = "io.github.fubangkun.outlandsgradle"
+            implementationClass = "io.github.fubangkun.outlandsgradle.OutlandsGradlePlugin"
             displayName = "Outlands Gradle Plugin"
             description = "Standalone Gradle plugin for developing Outlands mods."
         }
@@ -88,6 +89,39 @@ publishing {
             // Publish outside build/mdk: Gradle deletes "stale output files" from prepareMdk's
             // target directory before running it, which would wipe artifacts published there.
             url = rootProject.layout.buildDirectory.dir("repo").get().asFile.toURI()
+        }
+    }
+}
+
+mavenPublishing {
+    publishToMavenCentral(automaticRelease = false)
+    if (providers.gradleProperty("signingInMemoryKey").isPresent
+        || providers.gradleProperty("signing.keyId").isPresent
+    ) {
+        signAllPublications()
+    }
+    coordinates("io.github.fubangkun", "outlands-gradle-plugin", version.toString())
+    pom {
+        name.set("Outlands Gradle Plugin")
+        description.set("Standalone Gradle plugin for developing Minecraft 1.12.2 Outlands mods.")
+        url.set("https://github.com/FuBangkun/OutlandsMDK")
+        licenses {
+            license {
+                name.set("MIT License")
+                url.set("https://opensource.org/license/mit")
+            }
+        }
+        developers {
+            developer {
+                id.set("fubangkun")
+                name.set("FuBangkun")
+                url.set("https://github.com/FuBangkun")
+            }
+        }
+        scm {
+            url.set("https://github.com/FuBangkun/OutlandsMDK")
+            connection.set("scm:git:git://github.com/FuBangkun/OutlandsMDK.git")
+            developerConnection.set("scm:git:ssh://git@github.com/FuBangkun/OutlandsMDK.git")
         }
     }
 }

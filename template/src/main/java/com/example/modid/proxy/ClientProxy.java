@@ -2,7 +2,7 @@ package com.example.modid.proxy;
 
 import com.example.modid.ExampleMod;
 import com.example.modid.Reference;
-import com.fubangkun.outlandssugar.side.ClientOnly;
+import io.github.fubangkun.outlandssugar.side.ClientOnly;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.fml.common.event.FMLInitializationEvent;
 

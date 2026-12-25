@@ -1,8 +1,8 @@
 package com.example.modid.nbt;
 
-import com.fubangkun.outlandssugar.nbt.NbtField;
-import com.fubangkun.outlandssugar.nbt.NbtIgnore;
-import com.fubangkun.outlandssugar.nbt.NbtSerializable;
+import io.github.fubangkun.outlandssugar.nbt.NbtField;
+import io.github.fubangkun.outlandssugar.nbt.NbtIgnore;
+import io.github.fubangkun.outlandssugar.nbt.NbtSerializable;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.item.ItemStack;

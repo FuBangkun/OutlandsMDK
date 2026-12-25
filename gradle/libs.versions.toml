@@ -1,5 +1,6 @@
 [versions]
 spotless = "8.12.0"
+vanniktech-publish = "0.37.0"
 idea-ext = "1.4.1"
 shadow = "9.6.1"
 vineflower = "1.11.1"
@@ -23,3 +24,4 @@ jetbrains-annotations = { module = "org.jetbrains:annotations", version.ref = "j
 
 [plugins]
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
+vanniktech-publish = { id = "com.vanniktech.maven.publish", version.ref = "vanniktech-publish" }

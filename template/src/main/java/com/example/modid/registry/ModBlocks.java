@@ -1,6 +1,6 @@
 package com.example.modid.registry;
 
-import com.fubangkun.outlandssugar.registry.AutoRegister;
+import io.github.fubangkun.outlandssugar.registry.AutoRegister;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 

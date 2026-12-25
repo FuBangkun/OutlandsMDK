@@ -1,8 +1,8 @@
 package com.example.modid.network;
 
 import com.example.modid.ExampleMod;
-import com.fubangkun.outlandssugar.network.AutoPacket;
-import com.fubangkun.outlandssugar.network.PacketSide;
+import io.github.fubangkun.outlandssugar.network.AutoPacket;
+import io.github.fubangkun.outlandssugar.network.PacketSide;
 import net.minecraft.util.math.BlockPos;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 

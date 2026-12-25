@@ -1,14 +1,10 @@
 plugins {
-    id("com.fubangkun.outlandsgradle") version "{{ plugin_version }}"
+    id("io.github.fubangkun.outlandsgradle") version "{{ plugin_version }}"
 }
 
 repositories {
     flatDir {
         dirs("libs") // /libs
-    }
-    maven {
-        name = "OutlandsMdk"
-        url = uri(rootDir.resolve("gradle/repo"))
     }
     maven {
         name = "CurseMaven"

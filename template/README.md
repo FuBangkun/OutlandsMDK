@@ -53,7 +53,6 @@ placeholders.
 
 | Path | Contents |
 | --- | --- |
-| `gradle/repo/` | Embedded local Maven repository holding the plugin and sugar jar |
 | `src/main/java/` | Mod sources, starting with the `com.example.modid` examples |
 | `src/main/java-templates/` | Sources expanded with `{{ placeholder }}` values at build time |
 | `src/main/resources/` | Resources packaged into the jar, including the example AT file |
@@ -146,8 +145,8 @@ ordinary libraries, not mods. `contain` copies a dependency to `META-INF/librari
 
 ## Annotations
 
-Shipped in the `outlands-sugar` jar inside `gradle/repo/`; the plugin configures their processors,
-so no extra build script setup is needed.
+Shipped in `io.github.fubangkun:outlands-sugar` from Maven Central; the plugin configures their
+processors, so no extra build script setup is needed.
 
 ### `@AutoRegister`
 
